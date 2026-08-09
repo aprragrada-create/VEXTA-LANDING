@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="es"><head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#00040D">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>VEXTA — Encuentra tu próximo espacio</title>
+  <style>
+    @font-face{font-family:'Manrope';font-style:normal;font-weight:400;font-display:swap;src:url('assets/fonts/manrope-400.ttf') format('truetype')}
+    @font-face{font-family:'Manrope';font-style:normal;font-weight:500;font-display:swap;src:url('assets/fonts/manrope-500.ttf') format('truetype')}
+    @font-face{font-family:'Manrope';font-style:normal;font-weight:600;font-display:swap;src:url('assets/fonts/manrope-600.ttf') format('truetype')}
+    @font-face{font-family:'Manrope';font-style:normal;font-weight:700;font-display:swap;src:url('assets/fonts/manrope-700.ttf') format('truetype')}
+    @font-face{font-family:'Manrope';font-style:normal;font-weight:800;font-display:swap;src:url('assets/fonts/manrope-800.ttf') format('truetype')}
+    :root {
+      --navy: #071f2d; --navy-2: #0b2d3e; --blue: #00bfff; --mint: #00e6a7;
+      --ink: #21313c; --muted: #687985; --line: #dce6ec; --ice: #f5f9fc;
+      --white: #fff; --radius: 24px; --shadow: 0 18px 48px rgba(7,31,45,.10);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: Manrope, system-ui, sans-serif; color: var(--ink); background: #fff; }
+    button, input, select { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    a { color: inherit; text-decoration: none; }
+    .container { width: min(1180px, calc(100% - 40px)); margin: auto; }
+    .nav { height: 102px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 11px; color: #fff; font-weight: 800; letter-spacing: .16em; font-size: 20px; background:none;border:0;padding:0;cursor:pointer; }
+    #logoMenuBtn{gap:15px;min-height:68px;font-size:27px;background:rgba(255,255,255,.025);border:1px solid transparent;border-radius:20px;padding:8px 14px 8px 9px;transition:background .25s,border-color .25s,transform .25s,box-shadow .25s}
+    #logoMenuBtn:hover,#logoMenuBtn:focus-visible{background:rgba(255,255,255,.085);border-color:rgba(255,255,255,.14);box-shadow:0 14px 35px rgba(0,9,17,.14),inset 0 1px 0 rgba(255,255,255,.08);transform:translateY(-2px);outline:none}
+    .mark { display:block;width:38px;height:38px;object-fit:contain;flex:0 0 auto;filter:drop-shadow(0 0 10px rgba(0,191,255,.24)); }
+    #logoMenuBtn .mark{width:50px;height:50px;filter:drop-shadow(0 0 12px rgba(0,191,255,.3))}
+    .brand-cluster { display:flex;align-items:flex-start;flex-direction:column;gap:0;margin-top:30px; }
+    .brand-wordmark{display:flex;flex-direction:column;align-items:flex-start;gap:5px;line-height:.95}
+    .nav-hint{position:static;display:block;margin:0;color:#a9bec8;font-size:9px;font-weight:500;line-height:1.2;letter-spacing:.025em;text-transform:none;white-space:nowrap}
+    .nav-hint::before,.nav-hint::after{display:none;content:none}
+    .sky-status { display:flex;align-items:center;gap:9px;padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.04);color:#c5d6dd;cursor:pointer;font-size:9px;text-transform:uppercase;letter-spacing:.1em;font-weight:800;backdrop-filter:blur(10px);transition:.9s ease; }
+    .sky-status i{font-style:normal;font-size:14px}.sky-status span{min-width:64px;text-align:left}
+    .nav-cta, .primary-btn { border: 0; border-radius: 999px; background: #fff; color: var(--navy); padding: 12px 20px; font-weight: 800; cursor: pointer; }
+    .menu { display: none; border: 1px solid rgba(255,255,255,.25); color: #fff; background: transparent; border-radius: 10px; padding: 8px 11px; }
+    .drawer-shell { position:fixed;inset:0;z-index:50;pointer-events:none;visibility:hidden;transition:visibility .35s; }
+    .drawer-shell.open{visibility:visible;pointer-events:auto}.drawer-backdrop{position:absolute;inset:0;background:rgba(0,10,18,.46);backdrop-filter:blur(14px) saturate(125%);opacity:0;transition:.35s}.drawer-shell.open .drawer-backdrop{opacity:1}
+    .drawer{position:absolute;inset:12px auto 12px 12px;width:min(420px,calc(100vw - 24px));padding:28px;background:linear-gradient(145deg,rgba(15,43,56,.76),rgba(5,25,36,.62));border:1px solid rgba(255,255,255,.15);border-radius:28px;box-shadow:0 30px 90px rgba(0,8,15,.46),inset 0 1px 0 rgba(255,255,255,.12);backdrop-filter:blur(28px) saturate(150%);-webkit-backdrop-filter:blur(28px) saturate(150%);transform:translateX(calc(-100% - 18px));transition:transform .45s cubic-bezier(.22,.8,.22,1);overflow:auto;color:#fff}
+    .drawer::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at 10% 0%,rgba(0,230,167,.13),transparent 32%),radial-gradient(circle at 100% 38%,rgba(0,191,255,.1),transparent 35%)}
+    .drawer>*{position:relative;z-index:1}.drawer-shell.open .drawer{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid rgba(255,255,255,.1)}
+    .drawer-close{width:42px;height:42px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.06);color:#fff;font-size:22px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.1);transition:.2s}.drawer-close:hover{background:rgba(255,255,255,.12);transform:rotate(4deg)}
+    .drawer-kicker{display:inline-flex;margin:24px 0 10px;padding:7px 10px;border:1px solid rgba(120,234,214,.18);border-radius:999px;background:rgba(120,234,214,.07);color:#90f5e2;font-size:9px;text-transform:uppercase;letter-spacing:.16em;font-weight:800}
+    .drawer-nav{display:grid;gap:4px}.drawer-nav a{display:flex;justify-content:space-between;align-items:center;padding:14px 15px;border:1px solid transparent;border-radius:14px;font-size:18px;font-weight:650;letter-spacing:-.025em;color:rgba(255,255,255,.9);transition:.22s}.drawer-nav a::after{content:"↗";font-size:13px;font-weight:500;color:rgba(144,245,226,.55);opacity:0;transform:translate(-5px,5px);transition:.22s}.drawer-nav a:hover,.drawer-nav a:focus-visible{padding-left:18px;color:#fff;background:rgba(255,255,255,.075);border-color:rgba(255,255,255,.1);outline:none}.drawer-nav a:hover::after,.drawer-nav a:focus-visible::after{opacity:1;transform:translate(0,0)}
+    .drawer-card{margin-top:20px;padding:20px;border:1px solid rgba(255,255,255,.13);border-radius:20px;background:linear-gradient(135deg,rgba(255,255,255,.085),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}.drawer-card b{display:block;font-size:17px;margin-bottom:8px}.drawer-card p{margin:0 0 16px;color:#b8cbd3;font-size:12px;line-height:1.65}.drawer-card a{display:inline-flex;align-items:center;padding:11px 15px;border:1px solid rgba(100,246,209,.28);border-radius:999px;background:rgba(0,230,167,.11);color:#8effdf;font-weight:800;font-size:11px;transition:.2s}.drawer-card a:hover{background:#7dffe0;color:#04241e}
+    body.drawer-open{overflow:hidden}
+    .hero { min-height: 720px; color: #fff; overflow: hidden; position: relative; isolation: isolate; background:#00040D; transition:color 3.2s ease; }
+    .hero-timelapse{position:absolute;z-index:-1;inset:0;overflow:hidden;background:#01010a;pointer-events:none}
+    .time-scene{position:absolute;inset:-2%;opacity:0;background-position:center;background-size:cover;transform:scale(1.035);transition:opacity 4.2s cubic-bezier(.4,0,.2,1);will-change:opacity,transform}
+    .time-scene::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(1,5,12,.52) 0%,rgba(1,5,12,.23) 37%,rgba(1,5,12,.07) 62%,rgba(1,5,12,.2) 100%)}
+    .time-scene.active{opacity:1;animation:sceneDrift 18s ease-in-out both}
+    .time-morning{background-image:url("assets/images/vexta-bg-cusco-manana.webp")}
+    .time-jungle{background-image:url("assets/images/vexta-bg-selva-tarde.webp")}
+    .time-sunset{background-image:url("assets/images/vexta-bg-costa-sunset.webp")}
+    .time-night{background:radial-gradient(circle at 76% 37%,rgba(0,80,116,.33),transparent 31%),radial-gradient(circle at 48% 71%,rgba(0,78,64,.2),transparent 40%),linear-gradient(135deg,#020817,#00040d 62%,#01010a)}
+    .time-night::after{background:linear-gradient(90deg,rgba(0,2,8,.2),transparent 58%,rgba(0,6,15,.12))}
+    .time-caption{position:absolute;z-index:3;right:24px;top:92px;display:flex;align-items:center;gap:9px;padding:8px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(2,13,22,.32);color:rgba(235,249,252,.78);font-size:9px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);transition:color 3.5s,border-color 3.5s,background 3.5s}
+    .time-caption i{width:6px;height:6px;border-radius:50%;background:#5ff1d5;box-shadow:0 0 10px rgba(0,230,167,.8)}
+    @keyframes sceneDrift{0%{transform:scale(1.035) translate3d(0,0,0)}100%{transform:scale(1.075) translate3d(-.7%,-.45%,0)}}
+    .hero::before { content:""; position:absolute; inset:0; z-index:-1; opacity:.34; background-image: linear-gradient(rgba(89,225,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(89,225,255,.035) 1px,transparent 1px); background-size:70px 70px; -webkit-mask-image:radial-gradient(circle at 75% 45%,#000,transparent 72%); mask-image:radial-gradient(circle at 75% 45%,#000,transparent 72%); }
+    .hero::after { display:none; }
+    .sky-layer{position:absolute;inset:0;z-index:-2;opacity:0;transition:opacity 4s cubic-bezier(.4,0,.2,1);pointer-events:none}
+    .sky-layer.active{opacity:1}
+    .sky-morning{background:linear-gradient(135deg,#fff3d7 0%,#bfe9f5 42%,#6fc3dd 100%)}
+    .sky-afternoon{background:linear-gradient(135deg,#ddf7ff 0%,#7fd3ed 48%,#229bc8 100%)}
+    .sky-sunset{background:linear-gradient(135deg,#201e48 0%,#875074 42%,#f08368 72%,#ffc377 100%)}
+    .sky-night{background:radial-gradient(circle at 78% 24%,#0c3650 0%,#031528 36%,#00040d 75%)}
+    .sky-morning::after,.sky-afternoon::after,.sky-sunset::after{content:"";position:absolute;border-radius:50%;filter:blur(2px)}
+    .sky-morning::after{width:120px;height:120px;right:17%;top:11%;background:#fff8cf;box-shadow:0 0 70px 35px rgba(255,225,147,.45)}
+    .sky-afternoon::after{width:100px;height:100px;right:13%;top:8%;background:#fffef0;box-shadow:0 0 75px 42px rgba(255,255,220,.55)}
+    .sky-sunset::after{width:150px;height:150px;right:18%;top:57%;background:#ffb45f;box-shadow:0 0 90px 45px rgba(255,123,76,.5)}
+    #starfield { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; opacity:.9;transition:opacity 2.4s ease; }
+    .nav,.hero-grid { position:relative; z-index:2; }
+    .hero-grid { min-height: 610px; display: grid; grid-template-columns: minmax(0,560px) 1fr; align-items: center; gap: 42px; pointer-events:none; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #a9c5d1; font-weight: 700; }
+    .eyebrow::before { content: ""; width: 26px; height: 1px; background: var(--mint); }
+    h1 { font-size: clamp(42px,5vw,68px); line-height: 1.02; letter-spacing: -.055em; margin: 20px 0; max-width: 650px; }
+    h1 span { color: #7debdc; }
+    .hero-copy p { max-width: 570px; color: #bed0d8; line-height: 1.75; font-size: 17px; margin: 0 0 30px; }
+    .hero-actions { display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 24px; }
+    .seller-cta { border:0;border-radius:14px;padding:15px 22px;background:linear-gradient(135deg,var(--mint),#64f6d1);color:#04241e;font-weight:800;box-shadow:0 12px 34px rgba(0,230,167,.2);transition:.2s ease; }
+    .seller-cta:hover{transform:translateY(-2px);box-shadow:0 17px 38px rgba(0,230,167,.28)}
+    .ghost-cta { border:1px solid rgba(255,255,255,.2);border-radius:14px;padding:14px 20px;color:#eafaff;background:rgba(255,255,255,.04);backdrop-filter:blur(8px);font-weight:700; }
+    .buyer-label { display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#91aab5;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:700 }
+    .buyer-label::after{content:"";height:1px;flex:1;max-width:110px;background:rgba(255,255,255,.13)}
+    .intent-panel{margin:0 0 18px;max-width:430px}.intent-question{display:block;margin:0 0 10px;color:#e9f8fb;font-size:14px;font-weight:750}.intent-options{display:flex;gap:8px;padding:5px;border:1px solid rgba(125,235,255,.16);border-radius:15px;background:rgba(255,255,255,.045);width:max-content}.intent-option{border:0;border-radius:10px;padding:10px 16px;background:transparent;color:#9fb5be;font:inherit;font-size:12px;font-weight:750;cursor:pointer;transition:.25s}.intent-option.active{color:#03221d;background:linear-gradient(120deg,#00e6a7,#67ebdb);box-shadow:0 8px 22px rgba(0,230,167,.16)}.intent-solution{margin:9px 0 0!important;color:#91aab5!important;font-size:12px!important;line-height:1.45!important}
+    .hero.intent-buyer .seller-cta{display:none}.hero.intent-seller .search,.hero.intent-seller .buyer-label,.hero.intent-seller .ghost-cta{display:none}.hero.intent-seller .seller-cta{display:grid}
+    .search { display: grid; grid-template-columns: 1fr 170px 54px; gap: 8px; padding: 8px; background: #fff; border-radius: 18px; box-shadow: 0 18px 40px rgba(0,0,0,.22); max-width: 640px; }
+    .search input, .search select { border: 0; outline: none; padding: 0 14px; color: var(--ink); background: #fff; min-width: 0; }
+    .search select { border-left: 1px solid var(--line); }
+    .search button { border: 0; border-radius: 12px; cursor: pointer; color: #fff; font-size: 19px; background: linear-gradient(135deg,var(--blue),#00a2d8); }
+    .hero-note { margin-top: 16px; color: #91aab5; font-size: 12px; }
+    .map-wrap { position:absolute; z-index:1; top:78px; right:0; bottom:0; left:34%; display:grid; place-items:center; perspective:1200px; --mx:0px; --my:0px; pointer-events:none; }
+    .hero-copy { position:relative; z-index:5; pointer-events:auto; }
+    .map-stage { position:absolute;left:50%;top:50%;width:100%;height:auto;max-height:100%;aspect-ratio:1448/1086;transform:translate(calc(-50% + var(--mx)),calc(-50% + var(--my)));transition:transform .18s ease-out; }
+    .hero-map-image { position:absolute;z-index:1; inset:0; width:100%; height:100%; object-fit:contain; object-position:center; opacity:0; mix-blend-mode:normal; filter:drop-shadow(0 0 22px rgba(0,191,255,.22)) drop-shadow(0 35px 70px rgba(0,0,0,.18)); transition:opacity 4.2s cubic-bezier(.4,0,.2,1),filter 4.2s cubic-bezier(.4,0,.2,1); will-change:opacity; }
+    .hero-map-image.active{opacity:1}
+    .hero-map-image[data-map-scene="0"]{filter:drop-shadow(0 0 28px rgba(219,250,255,.42)) drop-shadow(0 28px 55px rgba(3,42,56,.12))}
+    .hero-map-image[data-map-scene="1"]{filter:drop-shadow(0 0 27px rgba(0,230,167,.34)) drop-shadow(0 35px 65px rgba(0,35,18,.22))}
+    .hero-map-image[data-map-scene="2"]{filter:drop-shadow(0 0 28px rgba(255,145,76,.28)) drop-shadow(0 35px 70px rgba(10,5,25,.28))}
+    .hero-map-image[data-map-scene="3"]{filter:saturate(1.12) contrast(1.05) drop-shadow(0 0 24px rgba(0,191,255,.22)) drop-shadow(0 35px 70px rgba(0,0,0,.22))}
+    .map-depth,.map-sheen{position:absolute;z-index:2;inset:0;pointer-events:none;-webkit-mask:url("assets/images/vexta-mapa-costa-integrado-v6.webp") center/contain no-repeat;mask:url("assets/images/vexta-mapa-costa-integrado-v6.webp") center/contain no-repeat}
+    .map-depth{background:radial-gradient(circle at 38% 34%,rgba(0,230,167,.2),transparent 16%),radial-gradient(circle at 61% 67%,rgba(0,191,255,.2),transparent 20%),radial-gradient(circle at 55% 88%,rgba(125,235,255,.14),transparent 13%);animation:mapBreathe 8s ease-in-out infinite}
+    .map-sheen{background:linear-gradient(112deg,transparent 35%,rgba(255,255,255,.04) 44%,rgba(180,249,255,.32) 49%,rgba(255,255,255,.05) 54%,transparent 63%);background-size:240% 100%;background-position:145% 0;mix-blend-mode:screen;animation:mapSheen 11s cubic-bezier(.45,0,.3,1) infinite}
+    .map-glow { position: absolute; width: 540px; height: 540px; background:radial-gradient(circle,rgba(0,191,255,.17),rgba(0,230,167,.05) 45%,transparent 70%); filter: blur(35px); border-radius: 50%; animation:glowDrift 9s ease-in-out infinite; }
+    .orbit { display:none; }
+    .orbit.one { width:470px;height:470px;right:7%;top:12%;transform:rotateX(67deg) rotateZ(-8deg); }
+    .orbit.two { width:580px;height:580px;right:-2%;top:3%;animation-duration:39s;animation-direction:reverse; }
+    .pulse { position:absolute;z-index:4;left:var(--x);top:var(--y);width:7px;height:7px;border:0;padding:0;cursor:pointer;pointer-events:auto;border-radius:50%;background:var(--status);box-shadow:0 0 5px rgba(255,255,255,.75),0 0 12px var(--status);animation:pulsePoint 4.2s ease-in-out infinite;animation-delay:var(--delay,0s); }
+    .pulse::before{content:"";position:absolute;inset:-4px;border:1px solid color-mix(in srgb,var(--status) 35%,transparent);border-radius:50%;animation:softRing 4.2s ease-out infinite;animation-delay:var(--delay,0s)}
+    .pulse::after{display:none}
+    .pulse.available{--status:#00e6a7}.pulse.reserved{--status:#ffd34e}.pulse.sale{--status:#ff4f67}
+    .pulse span { position:absolute;left:50%;top:-42px;transform:translateX(-50%) translateY(6px);padding:8px 11px;border:1px solid rgba(125,235,255,.28);border-radius:10px;background:rgba(3,24,36,.86);backdrop-filter:blur(10px);color:#fff;white-space:nowrap;font-size:10px;font-weight:800;letter-spacing:.03em;opacity:0;pointer-events:none;transition:.2s ease;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+    .pulse span::after{content:"";position:absolute;left:50%;bottom:-5px;width:8px;height:8px;background:rgba(3,24,36,.86);border-right:1px solid rgba(125,235,255,.25);border-bottom:1px solid rgba(125,235,255,.25);transform:translateX(-50%) rotate(45deg)}
+    .pulse:hover span,.pulse:focus-visible span,.pulse.selected span{opacity:1;transform:translateX(-50%) translateY(0)}
+    .pulse.selected{box-shadow:0 0 6px #fff,0 0 16px var(--status),0 0 24px color-mix(in srgb,var(--status) 55%,transparent);transform:scale(1.3)}
+    .live-chip { position:absolute;z-index:5;right:12%;top:12%;display:flex;align-items:center;gap:8px;padding:9px 13px;border:1px solid rgba(255,255,255,.15);border-radius:999px;background:rgba(3,26,39,.5);backdrop-filter:blur(12px);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:#d9faff;box-shadow:0 12px 35px rgba(0,0,0,.16); }
+    .live-chip i{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint);animation:blink 1.7s ease-in-out infinite}
+    .map-legend{position:absolute;z-index:5;right:10%;bottom:8%;display:flex;gap:13px;padding:9px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(3,26,39,.58);backdrop-filter:blur(12px);color:#d9faff;font-size:8px;text-transform:uppercase;letter-spacing:.07em}
+    .map-legend span{display:flex;align-items:center;gap:5px}.map-legend i{width:7px;height:7px;border-radius:50%;box-shadow:0 0 8px currentColor}.map-legend .green{color:#00e6a7}.map-legend .yellow{color:#ffd34e}.map-legend .red{color:#ff4f67}
+    @keyframes glowDrift{0%,100%{transform:translate(-3%,2%) scale(.94);opacity:.7}50%{transform:translate(4%,-3%) scale(1.08);opacity:1}}
+    @keyframes pulsePoint{0%,100%{opacity:.55;filter:brightness(.88)}50%{opacity:1;filter:brightness(1.14)}}
+    @keyframes softRing{0%{transform:scale(.65);opacity:.28}65%,100%{transform:scale(2.05);opacity:0}}
+    @keyframes mapBreathe{0%,100%{opacity:.58;filter:brightness(.94)}50%{opacity:1;filter:brightness(1.12)}}
+    @keyframes mapSheen{0%,22%{background-position:145% 0;opacity:0}30%{opacity:.65}55%{background-position:-65% 0;opacity:.78}64%,100%{background-position:-65% 0;opacity:0}}
+    @keyframes orbitSpin{to{transform:rotate(360deg)}}
+    @keyframes blink{50%{opacity:.3;transform:scale(.72)}}
+    .peru-map { position: relative; width: 295px; height: 430px; background: linear-gradient(145deg,rgba(255,255,255,.14),rgba(0,191,255,.08)); border: 1px solid rgba(125,235,255,.42); clip-path: polygon(45% 0,72% 10%,76% 24%,91% 36%,78% 51%,83% 63%,64% 70%,58% 88%,45% 100%,32% 84%,20% 76%,11% 59%,18% 42%,6% 26%,29% 20%); filter: drop-shadow(0 18px 35px rgba(0,0,0,.35)); }
+    .peru-map::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(135deg,transparent 0 28px,rgba(255,255,255,.035) 29px 30px); }
+    .city { position: absolute; z-index: 3; }
+    .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--mint); border: 3px solid #fff; box-shadow: 0 0 0 7px rgba(0,230,167,.17); }
+    .city-card { position: absolute; width: 152px; padding: 11px 13px; background: rgba(255,255,255,.96); color: var(--ink); border-radius: 13px; box-shadow: 0 14px 35px rgba(0,0,0,.22); font-size: 11px; line-height: 1.4; }
+    .city-card b { display: block; font-size: 13px; }
+    .city.lima { left: 28%; top: 54%; } .city.lima .city-card { right: 25px; top: -27px; }
+    .city.cusco { right: 29%; top: 63%; } .city.cusco .city-card { left: 25px; top: -27px; }
+    .city.arequipa { left: 46%; bottom: 17%; } .city.arequipa .city-card { right: 25px; top: 16px; }
+    .stats { display:flex;align-items:stretch;gap:0;margin-top:38px;width:min(100%,620px) }
+    .stat { position:relative;display:grid;grid-template-columns:48px 1fr;align-items:center;gap:14px;flex:1;min-width:0;padding:4px 25px }
+    .stat:first-child{padding-left:0}.stat:last-child{padding-right:0}
+    .stat + .stat::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:1px;background:linear-gradient(transparent,rgba(125,235,255,.2),transparent)}
+    .stat-icon{display:grid;place-items:center;width:46px;height:46px;border:1px solid rgba(0,230,167,.2);border-radius:15px;background:linear-gradient(145deg,rgba(0,191,255,.12),rgba(0,230,167,.06));color:#26e4bb;box-shadow:inset 0 0 18px rgba(0,230,167,.05),0 0 24px rgba(0,230,167,.08)}
+    .stat-icon svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 6px rgba(0,230,167,.28))}
+    .stat-copy b{display:block;font-size:24px;line-height:1;color:#fff;letter-spacing:-.035em}.stat-copy span{display:block;margin-top:7px;font-size:11px;line-height:1.35;color:#8fa8b3}
+    .hero.light-sky::before{opacity:.12}.hero.light-sky #starfield{opacity:.13}
+    .hero.light-sky .brand{color:#062332}.hero.light-sky #logoMenuBtn:hover,.hero.light-sky #logoMenuBtn:focus-visible{background:rgba(255,255,255,.3);border-color:rgba(6,35,50,.12)}.hero.light-sky .nav-hint{color:#294d58}.hero.light-sky .sky-status{color:#123946;border-color:rgba(6,35,50,.15);background:rgba(255,255,255,.42)}
+    .hero.light-sky h1{color:#062332}.hero.light-sky h1 span{color:#007f91}.hero.light-sky .hero-copy p{color:#355d69}.hero.light-sky .buyer-label,.hero.light-sky .hero-note{color:#51737d}
+    .hero.light-sky .ghost-cta{color:#103b49;border-color:rgba(6,35,50,.18);background:rgba(255,255,255,.32)}.hero.light-sky .stat-copy b{color:#062332}.hero.light-sky .stat-copy span{color:#557680}.hero.light-sky .stat-icon{color:#007f91;border-color:rgba(0,127,145,.18);background:rgba(255,255,255,.25)}.hero.light-sky .stat + .stat::before{background:linear-gradient(transparent,rgba(6,35,50,.16),transparent)}
+    .hero.scene-light .brand{color:#062332}.hero.scene-light #logoMenuBtn:hover,.hero.scene-light #logoMenuBtn:focus-visible{background:rgba(255,255,255,.3);border-color:rgba(6,35,50,.12)}.hero.scene-light .nav-hint{color:#294d58}.hero.scene-light h1{color:#092936}.hero.scene-light h1 span{color:#008e9e}.hero.scene-light .hero-copy>p{color:#254d59}.hero.scene-light .eyebrow,.hero.scene-light .intent-solution,.hero.scene-light .hero-note{color:#3f6470!important}.hero.scene-light .intent-question{color:#123946}.hero.scene-light .intent-options{background:rgba(255,255,255,.34);border-color:rgba(7,50,63,.16)}.hero.scene-light .intent-option{color:#45636d}.hero.scene-light .ghost-cta{color:#103b49;border-color:rgba(6,35,50,.18);background:rgba(255,255,255,.34)}.hero.scene-light .stat-copy b{color:#062332}.hero.scene-light .stat-copy span{color:#496b76}.hero.scene-light .stat-icon{color:#00899a;border-color:rgba(0,127,145,.18);background:rgba(255,255,255,.32)}.hero.scene-light .time-caption{color:#173e4a;border-color:rgba(6,35,50,.14);background:rgba(255,255,255,.38)}
+    .bank-strip { padding:25px 0;overflow:hidden;color:#fff;background:#020b16;border-top:1px solid rgba(125,235,255,.08);border-bottom:1px solid rgba(125,235,255,.08) }
+    .bank-line{display:grid;grid-template-columns:330px 1fr;align-items:center;gap:30px}.bank-copy{margin:0}.bank-copy b{display:block;font-size:15px;line-height:1.25;letter-spacing:-.015em}.bank-copy span{display:block;margin-top:7px;color:#8aa0ab;font-size:10px;line-height:1.5}
+    .bank-marquee{position:relative;width:100%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent)}
+    .bank-track{display:flex;width:max-content;gap:0;animation:bankFlow 58s linear infinite}.bank-marquee:hover .bank-track{animation-play-state:paused}
+    .bank-group{display:flex;align-items:center}.bank{min-width:180px;height:48px;display:flex;align-items:center;justify-content:center;padding:8px 30px;white-space:nowrap;transition:.25s ease}
+    .bank img{display:block;max-width:132px;max-height:31px;width:auto;height:auto;object-fit:contain;filter:grayscale(1) brightness(1.75);opacity:.58;transition:filter .3s ease,opacity .3s ease,transform .3s ease}
+    .bank .bank-fallback{display:none;color:rgba(219,230,235,.62);font-weight:800;font-size:18px;letter-spacing:-.035em}
+    .bank:hover img{filter:grayscale(0) brightness(1.08);opacity:1;transform:translateY(-1px) scale(1.04)}
+    .bank:hover .bank-fallback{color:#fff;text-shadow:0 0 20px rgba(0,191,255,.18)}
+    @keyframes bankFlow{to{transform:translateX(-50%)}}
+    section { padding: 90px 0; }
+    .section-head { display: flex; justify-content: space-between; align-items: end; gap: 25px; margin-bottom: 35px; }
+    .section-head h2 { font-size: clamp(31px,4vw,46px); letter-spacing: -.04em; line-height: 1.08; margin: 8px 0 0; }
+    .section-head p { max-width: 450px; color: var(--muted); line-height: 1.7; margin: 0; }
+    .link { color: #008db8; font-weight: 800; white-space: nowrap; }
+    .inventory-head{text-align:center;max-width:760px;margin:0 auto 30px}.inventory-head h2{font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;margin:8px 0 12px}.inventory-head h2 em{font-family:Georgia,serif;font-weight:400;color:#00a88a}.inventory-head p{color:var(--muted);margin:0}
+    .inventory-search{position:relative;max-width:520px;margin:25px auto 20px}.inventory-search input{width:100%;border:0;outline:0;padding:17px 52px 17px 48px;border-radius:999px;background:#f0f4f8;color:var(--ink);box-shadow:0 12px 26px rgba(7,31,45,.1)}.inventory-search::before{content:"⌕";position:absolute;left:19px;top:50%;transform:translateY(-50%);color:#71818a;font-size:20px}.inventory-search button{position:absolute;right:7px;top:7px;bottom:7px;width:40px;border:0;border-radius:50%;background:var(--navy);color:#fff;cursor:pointer}
+    .filters { display: flex; justify-content:center; gap: 10px; flex-wrap: wrap; margin-bottom: 32px; }
+    .filter { border: 0; background: #f3f6f8; padding: 10px 19px; border-radius: 999px; cursor: pointer; color: var(--muted); font-size:12px;font-weight: 700; box-shadow:0 5px 14px rgba(7,31,45,.06); }
+    .filter.active { color: #fff; background: var(--navy); box-shadow:0 8px 18px rgba(7,31,45,.18) }
+    .inventory-frame{position:relative}.properties { display:flex;gap:20px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 4px 35px;scrollbar-width:none}.properties::-webkit-scrollbar{display:none}
+    .property { flex:0 0 290px;scroll-snap-align:start;border:1px solid rgba(255,255,255,.66);border-radius:27px;padding:11px;overflow:hidden;background:linear-gradient(145deg,rgba(235,243,247,.9),rgba(205,217,213,.78));box-shadow:0 20px 38px rgba(7,31,45,.13);transition:.3s ease;backdrop-filter:blur(15px) }
+    .property:hover { transform: translateY(-7px); box-shadow:0 26px 48px rgba(7,31,45,.18); }
+    .property-photo { height:235px;border-radius:20px;background-size:cover;background-position:center;position:relative;overflow:hidden }
+    .property-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg,transparent 55%,rgba(5,25,36,.45)); }
+    .tag { position: absolute; z-index: 2; top: 15px; left: 15px; padding: 7px 11px; border-radius: 999px; background: rgba(255,255,255,.94); color: var(--navy); font-size: 11px; font-weight: 800; }
+    .heart { position: absolute; z-index: 2; right: 15px; top: 15px; width: 36px; height: 36px; border: 0; background: rgba(255,255,255,.94); border-radius: 50%; cursor: pointer; color: #73838d; }
+    .heart.saved { color: #ef5573; }
+    .property-body { padding:15px 5px 5px;text-align:center }
+    .location { color:#66777f;font-size:10px }
+    .property h3 { margin:5px 0 14px;font-size:18px;letter-spacing:-.03em }
+    .price-row {display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 13px;border-radius:14px;background:rgba(7,31,45,.66);color:#fff;text-align:left}
+    .price {font-size:14px;color:#fff;font-weight:800}.price small{display:block;font-size:8px;color:#c8d7dc;font-weight:500;margin-top:3px}
+    .features {display:flex;gap:8px;font-size:9px;color:#d7e3e7}
+    .carousel-controls{display:flex;justify-content:flex-end;gap:8px;margin-top:-5px}.carousel-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:#fff;color:var(--navy);cursor:pointer;font-size:18px;box-shadow:0 7px 18px rgba(7,31,45,.08)}
+    .cities { background: var(--ice); }
+    .city-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: 210px 210px; gap: 18px; }
+    .city-tile { position: relative; border-radius: 22px; overflow: hidden; background-size: cover; background-position: center; min-height: 180px; }
+    .city-tile:first-child { grid-row: 1/3; }
+    .city-tile::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,transparent 35%,rgba(5,25,36,.78)); }
+    .city-label { position:absolute; z-index:2; left:22px; bottom:20px; color:#fff; }
+    .city-label b { display:block; font-size:22px; }.city-label span { font-size:12px;color:#d3e1e6; }
+    .benefits { display: grid; grid-template-columns: .9fr 1.1fr; gap: 70px; align-items: center; }
+    .benefit-visual { background: linear-gradient(145deg,var(--navy),#0c3d50); min-height: 500px; border-radius: 30px; position: relative; overflow: hidden; padding: 32px; color: #fff; }
+    .benefit-visual::before { content:""; position:absolute; width:300px;height:300px;border:1px solid rgba(125,235,255,.15);border-radius:50%;right:-50px;bottom:-50px;box-shadow:0 0 0 60px rgba(0,191,255,.03),0 0 0 120px rgba(0,230,167,.025); }
+    .score-card { position:absolute; left:32px;right:32px;bottom:32px;background:#fff;color:var(--ink);padding:24px;border-radius:20px;box-shadow:0 20px 55px rgba(0,0,0,.2); }
+    .score-top { display:flex;justify-content:space-between;align-items:center; }.score-value { font-size:42px;font-weight:800;color:var(--navy); }.score-value small{font-size:12px;color:#80909a}
+    .score-bar{height:8px;background:#e8eff2;border-radius:10px;margin:16px 0;overflow:hidden}.score-bar i{display:block;width:82%;height:100%;background:linear-gradient(90deg,var(--blue),var(--mint));}
+    .benefit-list { display:grid;gap:12px;margin-top:30px; }
+    .benefit { display:grid;grid-template-columns:48px 1fr;gap:16px;padding:18px;border:1px solid #e3ebef;border-radius:17px; }
+    .benefit-icon { width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:#eafaff;color:#008cb5;font-size:20px;font-weight:800; }
+    .benefit h3 { margin:2px 0 5px;font-size:16px }.benefit p{margin:0;color:var(--muted);font-size:13px;line-height:1.6}
+    .cta { padding-top: 20px; }
+    .cta-box { background: linear-gradient(125deg,#071f2d,#0c3b4d); border-radius:30px; padding:60px; color:#fff; display:flex;justify-content:space-between;align-items:center;gap:30px;overflow:hidden;position:relative; }
+    .cta-box::after{content:"";position:absolute;width:250px;height:250px;border-radius:50%;background:rgba(0,230,167,.1);filter:blur(20px);right:-70px;top:-120px}
+    .cta h2{font-size:clamp(29px,4vw,46px);margin:0 0 12px;letter-spacing:-.04em}.cta p{color:#b5cad3;margin:0;max-width:600px}
+    footer{padding:55px 0 30px}.footer-grid{display:flex;justify-content:space-between;gap:40px;padding-bottom:35px;border-bottom:1px solid var(--line)}footer .brand{color:var(--navy)}.foot-links{display:flex;gap:28px;color:var(--muted);font-size:13px}.copyright{font-size:11px;color:#8a98a0;margin-top:22px}
+    .toast { position:fixed;z-index:20;left:50%;bottom:25px;transform:translate(-50%,120px);background:var(--navy);color:#fff;padding:13px 20px;border-radius:12px;font-size:13px;box-shadow:0 15px 40px rgba(0,0,0,.25);transition:.25s}.toast.show{transform:translate(-50%,0)}
+    .mobile-leadbar,.mobile-hero-title,.mobile-hero-copy,.map-title{display:none}
+    @media(max-width:900px){
+      .menu{display:block}
+      .hero-grid{grid-template-columns:1fr;padding:55px 0 20px;min-height:auto}.hero-copy{text-align:center}.hero-copy p,.search{margin-left:auto;margin-right:auto}.hero-actions,.buyer-label{justify-content:center}.eyebrow{justify-content:center}.stats{justify-content:center}.map-wrap{position:relative;inset:auto;height:520px;margin:0 -8vw;z-index:1}.hero-map-image{object-fit:contain}
+      .benefits{grid-template-columns:1fr;gap:35px}.city-grid{grid-template-columns:1fr 1fr}.city-tile:first-child{grid-column:1/3;grid-row:auto}.city-grid{grid-template-rows:auto}.cta-box{padding:45px;flex-direction:column;align-items:flex-start}
+    }
+    @media(max-width:620px){
+      .container{width:min(100% - 28px,1180px)}.hero{min-height:auto}.nav{height:88px}.brand-cluster{gap:12px}.sky-status span{display:none}.sky-status{padding:8px 10px}h1{font-size:42px}.hero-copy p{font-size:15px}.hero-actions{display:grid;grid-template-columns:1fr}.search{grid-template-columns:1fr 52px}.search select{grid-column:1/3;grid-row:2;border-left:0;border-top:1px solid var(--line);padding:13px}.search button{grid-column:2;grid-row:1}.stats{width:100%;margin-top:30px}.stat{display:flex;flex-direction:column;gap:8px;padding:2px 10px;text-align:center}.stat-icon{width:40px;height:40px;border-radius:13px}.stat-icon svg{width:22px;height:22px}.stat-copy b{font-size:19px}.stat-copy span{font-size:10px;margin-top:5px}
+      .map-wrap{height:340px;min-height:0;margin:20px -28px -25px}.hero-map-image{object-fit:contain}.pulse span{font-size:8px;top:-35px}.live-chip{right:9%;top:8%;font-size:8px}.orbit.one{width:280px;height:280px}.orbit.two{width:340px;height:340px}.city-card{width:132px}
+      section{padding:65px 0}.section-head{display:block}.section-head p{margin-top:15px}.property{flex-basis:82vw;max-width:310px}.property-photo{height:230px}.carousel-controls{display:none}
+      .city-grid{display:grid;grid-template-columns:1fr}.city-tile:first-child{grid-column:auto}.city-tile{min-height:230px}
+      .benefit-visual{min-height:440px;padding:24px}.score-card{left:20px;right:20px;bottom:20px}.bank-line{grid-template-columns:1fr;gap:15px}.bank-copy{text-align:center}.bank{min-width:145px;font-size:16px}.cta-box{padding:36px 25px}.footer-grid{display:block}.foot-links{margin-top:25px;flex-wrap:wrap;gap:16px 24px}
+    }
+    @media(max-width:620px){
+      body{padding-bottom:76px;overflow-x:hidden}.container{width:min(100% - 32px,1180px)}
+      .hero{min-height:auto}.nav{height:88px}#logoMenuBtn{min-height:62px;padding:7px 10px 7px 7px;gap:11px;border-radius:17px;font-size:21px}#logoMenuBtn .mark{width:46px;height:46px}.brand-cluster{gap:10px}.nav-cta{display:none}
+      .hero-grid{padding:28px 0 0}.hero-copy{text-align:left}.hero-copy .eyebrow{justify-content:flex-start;font-size:9px}.hero-copy h1{font-size:clamp(38px,11.2vw,48px);line-height:1.01;margin:15px 0 14px;max-width:360px}.hero-copy p{font-size:14px;line-height:1.6;margin:0 0 20px;max-width:355px}.hero-actions{grid-template-columns:1fr 1fr;gap:9px;margin-bottom:20px}.seller-cta,.ghost-cta{display:grid;place-items:center;min-height:48px;padding:12px 9px;border-radius:13px;font-size:12px;text-align:center}.buyer-label{justify-content:flex-start;font-size:9px}
+      .search{grid-template-columns:1fr 48px;gap:5px;width:100%;padding:6px;border-radius:15px}.search input{height:44px;padding:0 10px;font-size:13px}.search select{height:42px;padding:0 10px;font-size:12px}.search button{min-width:48px}.hero-note{margin-top:10px;font-size:10px}
+      .stats{margin-top:23px}.stat{gap:7px;padding:2px 8px}.stat-icon{width:38px;height:38px;border-radius:12px}.stat-icon svg{width:20px;height:20px}.stat-copy b{font-size:18px}.stat-copy span{font-size:9px}
+      .map-wrap{height:min(91vw,390px);min-height:330px;margin:8px -16px -4px;overflow:visible}.map-stage{width:112%;max-height:none}.map-glow{width:90vw;height:90vw}.pulse{width:9px;height:9px}.pulse::before{inset:-5px}.pulse span{font-size:9px;top:-38px;padding:7px 9px}.live-chip{right:7%;top:6%;font-size:7px;padding:7px 9px}.map-legend{right:50%;bottom:2%;transform:translateX(50%);gap:9px;padding:7px 9px;font-size:6px;white-space:nowrap}
+      .bank-strip{padding:22px 0}.bank-line{gap:17px}.bank-copy{text-align:left}.bank-copy b{font-size:14px}.bank-copy span{font-size:9px;line-height:1.55}.bank{min-width:142px;height:43px;padding:7px 22px}.bank img{max-width:112px;max-height:27px}
+      section{padding:58px 0}.section-head{margin-bottom:25px}.section-head h2,.inventory-head h2{font-size:31px}.section-head p{font-size:13px}.inventory-head{text-align:left;margin-bottom:22px}.inventory-head p{font-size:13px;line-height:1.6}.inventory-search{margin:20px 0 15px}.filters{justify-content:flex-start;flex-wrap:nowrap;overflow-x:auto;margin:0 -16px 24px;padding:0 16px 8px;scrollbar-width:none}.filters::-webkit-scrollbar{display:none}.filter{flex:0 0 auto;min-height:42px}.properties{margin:0 -16px;padding:5px 16px 25px;scroll-padding-left:16px}.property{flex-basis:87vw;max-width:340px;border-radius:24px}.property-photo{height:236px}
+      .city-grid{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -16px;padding:0 16px 18px;gap:12px}.city-tile,.city-tile:first-child{flex:0 0 80vw;min-height:340px;scroll-snap-align:start}
+      .benefit-visual{min-height:420px;padding:22px;border-radius:24px}.benefit-visual h2{font-size:31px!important}.score-card{left:16px;right:16px;bottom:16px;padding:18px}.score-value{font-size:34px}.benefit-list{margin-top:27px}.benefit{gap:13px}
+      .cta-box{padding:30px 22px;border-radius:24px}.cta-box h2{font-size:28px}.cta-box .primary-btn{width:100%;min-height:50px}.copyright{padding-bottom:10px}
+      .mobile-leadbar{position:fixed;z-index:35;left:0;right:0;bottom:0;display:grid;grid-template-columns:46px 1fr auto;align-items:center;gap:10px;padding:10px max(14px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(2,14,23,.94);border-top:1px solid rgba(125,235,255,.16);backdrop-filter:blur(18px);box-shadow:0 -12px 35px rgba(0,0,0,.22);color:#fff}.mobile-home{display:grid;place-items:center;width:44px;height:44px;border:1px solid rgba(255,255,255,.12);border-radius:13px;color:#6bf4d5;font-size:20px}.mobile-leadbar span{font-size:9px;line-height:1.35;color:#a9bdc6}.mobile-leadbar span b{display:block;color:#fff;font-size:11px}.mobile-cta{display:grid;place-items:center;min-height:44px;padding:0 15px;border-radius:12px;background:linear-gradient(135deg,var(--mint),#64f6d1);color:#04241e;font-size:11px;font-weight:800;white-space:nowrap}.toast{bottom:88px;max-width:calc(100% - 28px);text-align:center}
+    }
+    @media(max-width:620px){
+      .hero{display:flex;flex-direction:column;background:#00040d}.hero .nav{order:0;width:calc(100% - 32px);position:relative;z-index:8}.hero .map-wrap{order:1}.hero .hero-grid{order:2}
+      .brand-cluster{align-items:flex-start;flex-direction:column;gap:0;margin-top:24px}.brand{position:relative}.nav-hint{position:static;display:block;margin:2px 0 0;font-size:8px;letter-spacing:.025em}.nav-hint::before,.nav-hint::after{display:none}.sky-status{display:none}
+      .map-wrap{width:100%;height:355px;min-height:355px;margin:-4px 0 -12px;overflow:hidden}.map-stage{width:126%;top:49%}.live-chip{display:none}.map-legend{bottom:6px}
+      .hero-grid{width:calc(100% - 32px);padding:0 0 34px}.hero-copy{display:flex;flex-direction:column}.desktop-hero-title,.desktop-hero-copy,.hero-copy>.eyebrow,.buyer-label{display:none}.mobile-hero-title,.mobile-hero-copy{display:block}.mobile-hero-title{order:1;font-size:42px!important;line-height:1.02!important;margin:0 0 12px!important;max-width:350px}.mobile-hero-copy{order:2!important;margin:0 0 18px!important;color:#aabfc8!important;font-size:13px!important;line-height:1.55!important}.search{order:3;margin:0 0 12px}.search select{display:none}.search{grid-template-columns:1fr 50px}.search button{grid-column:2;grid-row:1}.hero-actions{order:4;display:grid;grid-template-columns:1fr;margin:0;gap:10px}.seller-cta{order:2;color:#021d19;background:linear-gradient(110deg,#00e6a7,#42e8d7);box-shadow:0 13px 32px rgba(0,230,167,.18)}.ghost-cta{order:1;border-color:#00bfff;color:#eafaff;background:rgba(0,191,255,.04)}.hero-note{order:5;text-align:center;margin:12px 0 0}.stats{order:6;margin-top:24px}
+      .drawer{inset:8px auto 8px 8px;width:min(88vw,360px);padding:22px 18px;border-radius:24px}.drawer-head{padding-bottom:18px}.drawer-kicker{margin:18px 0 8px}.drawer-nav{gap:2px}.drawer-nav a{padding:12px 13px;font-size:17px}.drawer-card{margin-top:14px;padding:17px}.drawer-card p{display:none}.drawer-card a{display:flex;justify-content:center;text-align:center}
+      .mobile-leadbar{display:none}
+    }
+    @media(max-width:620px){
+      .hero .nav{height:94px;padding-top:7px}.nav-hint{margin-top:2px}
+      .map-wrap{height:min(153vw,650px);min-height:570px;margin:-4px 0 -16px;background:transparent}.map-wrap::before{display:none}.map-stage{width:164%;top:49%;z-index:2}.map-glow{width:122vw;height:122vw;opacity:.7}.map-sheen{animation-duration:14s}
+      .map-title{display:block;position:absolute;z-index:6;margin:0;color:#fff;font-weight:800;letter-spacing:-.065em;line-height:.95;pointer-events:none;text-shadow:0 10px 34px rgba(0,4,13,.58)}.map-title-top{left:18px;top:62px;font-size:clamp(48px,15vw,66px);text-align:left}.map-title-bottom{right:18px;bottom:35px;font-size:clamp(48px,14vw,63px);text-align:right}.map-title span{color:#00e6a7}
+      .pulse{display:none;width:7px;height:7px;box-shadow:0 0 4px rgba(255,255,255,.65),0 0 10px var(--status)}.pulse::before{inset:-3px;animation-duration:6.5s;opacity:.34}.pulse:nth-of-type(1),.pulse:nth-of-type(4),.pulse:nth-of-type(7),.pulse:nth-of-type(10),.pulse:nth-of-type(13),.pulse:nth-of-type(16),.pulse:nth-of-type(20),.pulse:nth-of-type(23){display:block}.pulse span{display:none!important}.map-legend{display:none}
+      .hero-grid{padding:10px 0 35px}.mobile-hero-title,.mobile-hero-copy{display:none}.search{order:1;margin:0 0 15px;padding:5px;border:1px solid rgba(125,235,255,.32);background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.055));backdrop-filter:blur(18px);box-shadow:inset 0 0 24px rgba(125,235,255,.035),0 14px 34px rgba(0,0,0,.22)}.search input{color:#e8f7fb;background:transparent}.search input::placeholder{color:#9eb1ba}.search button{border-radius:12px;background:#00bfff;box-shadow:0 0 22px rgba(0,191,255,.24)}.hero-actions{order:2}.seller-cta{order:1;min-height:54px;font-size:14px}.ghost-cta{order:2;min-height:auto;padding:9px;border:0;background:transparent;color:#48e7d3;text-decoration:underline;text-underline-offset:7px}.hero-note,.stats{display:none}
+    }
+    .map-stage{width:auto;height:100%;aspect-ratio:971/1619}
+    .hero-map-image{object-fit:contain}
+    .map-depth,.map-sheen,.map-glow,.orbit,#starfield{display:none}
+    .hero{background:#01010a}
+    .hero::after{display:block;content:"";position:absolute;z-index:0;inset:-7%;background:radial-gradient(ellipse at 75% 45%,rgba(0,102,142,.2),transparent 34%),radial-gradient(ellipse at 54% 66%,rgba(0,96,78,.13),transparent 41%),radial-gradient(circle at 1px 1px,rgba(92,228,255,.18) 1px,transparent 1.5px);background-size:auto,auto,38px 38px;mix-blend-mode:screen;opacity:.44;transform:scale(1.03);-webkit-mask-image:radial-gradient(ellipse at 72% 48%,#000 0 30%,rgba(0,0,0,.72) 49%,transparent 78%);mask-image:radial-gradient(ellipse at 72% 48%,#000 0 30%,rgba(0,0,0,.72) 49%,transparent 78%);animation:heroWorldMotion 28s ease-in-out infinite alternate;pointer-events:none}
+    .sky-layer,.sky-status{display:none!important}
+    .map-wrap{background:transparent}
+    .hero-map-image{mix-blend-mode:normal}
+    .coast-pixels{position:absolute;inset:0;z-index:4;pointer-events:none}
+    .coast-pixels::before{content:"";position:absolute;z-index:2;left:17%;top:27%;width:5px;height:5px;border-radius:50%;background:#d9ffff;box-shadow:0 0 7px 2px #8effff,0 0 19px 8px rgba(0,230,167,.78),-12px 8px 28px 7px rgba(0,191,255,.34);opacity:0;animation:coastEnergy 8.5s cubic-bezier(.38,0,.22,1) 1.8s infinite}
+    .coast-pixels i{position:absolute;left:var(--x);top:var(--y);width:var(--s,2px);height:var(--s,2px);background:#75f7ff;border-radius:1px;box-shadow:0 0 5px rgba(0,230,167,.9);opacity:0;animation:coastPixel var(--d,4.8s) ease-in-out var(--delay,0s) infinite}
+    .coast-pixels i:nth-child(3n){background:#00e6a7}.coast-pixels i:nth-child(4n){background:#bffcff}
+    @keyframes coastPixel{0%,100%{opacity:0;transform:translate(-7px,3px) scale(.55)}28%{opacity:.28}58%{opacity:.82;transform:translate(0,0) scale(1)}82%{opacity:.18;transform:translate(4px,-2px) scale(.7)}}
+    @keyframes coastEnergy{0%{left:17%;top:27%;opacity:0;transform:scale(.55)}8%{opacity:.95}25%{left:21%;top:42%;transform:scale(1.05)}45%{left:28%;top:57%;opacity:.86;transform:scale(.82)}66%{left:38%;top:72%;opacity:1;transform:scale(1.14)}87%{left:49%;top:84%;opacity:.72;transform:scale(.74)}100%{left:55%;top:91%;opacity:0;transform:scale(.45)}}
+    .ambient-mist{position:absolute;z-index:0;inset:5% 2% 3% 0;overflow:hidden;pointer-events:none;filter:blur(48px);opacity:.62}
+    .ambient-mist i{position:absolute;border-radius:50%;mix-blend-mode:screen;animation:mistDrift 22s ease-in-out infinite}
+    .ambient-mist i:first-child{width:62%;height:68%;left:14%;top:12%;background:radial-gradient(ellipse,rgba(0,191,255,.2),rgba(0,191,255,.055) 45%,transparent 72%)}
+    .ambient-mist i:last-child{width:54%;height:55%;right:3%;bottom:8%;background:radial-gradient(ellipse,rgba(0,230,167,.15),rgba(0,119,164,.045) 48%,transparent 73%);animation-delay:-11s;animation-direction:reverse}
+    .map-ethos{display:none;position:absolute;z-index:5;right:5%;bottom:7%;max-width:220px;padding-left:16px;border-left:1px solid rgba(0,230,167,.38);color:rgba(211,241,246,.62);font-size:10px;line-height:1.55;letter-spacing:.12em;text-transform:uppercase;text-align:left;pointer-events:none}
+    .map-ethos b{display:block;margin-bottom:3px;color:#73ead4;font-size:9px;letter-spacing:.18em}
+    @keyframes mistDrift{0%,100%{transform:translate3d(-2%,2%,0) scale(.96);opacity:.48}50%{transform:translate3d(4%,-3%,0) scale(1.08);opacity:.8}}
+    @keyframes heroWorldMotion{0%{transform:translate3d(-1.4%,.8%,0) scale(1.025);opacity:.34}50%{opacity:.48}100%{transform:translate3d(1.8%,-1.2%,0) scale(1.075);opacity:.4}}
+    .brand-cluster{animation:brandClusterIn .78s .08s cubic-bezier(.22,.8,.22,1) both}
+    .brand-cluster .mark{animation:logoInvite 3.6s 1.1s ease-in-out infinite}
+    .nav-hint{animation:heroContentIn .65s .52s cubic-bezier(.22,.8,.22,1) both}
+    .sky-status{animation:heroContentIn .65s .74s cubic-bezier(.22,.8,.22,1) both}
+    .hero-copy>*{animation:heroContentIn .72s cubic-bezier(.22,.8,.22,1) both}
+    .hero-copy>*:nth-child(1){animation-delay:.72s}.hero-copy>*:nth-child(2){animation-delay:.84s}.hero-copy>*:nth-child(3){animation-delay:.96s}.hero-copy>*:nth-child(4){animation-delay:.84s}.hero-copy>*:nth-child(5){animation-delay:.96s}.hero-copy>*:nth-child(6){animation-delay:1.08s}.hero-copy>*:nth-child(7){animation-delay:1.18s}.hero-copy>*:nth-child(8){animation-delay:1.28s}.hero-copy>*:nth-child(9){animation-delay:1.38s}.hero-copy>*:nth-child(n+10){animation-delay:1.48s}
+    .map-stage{animation:heroMapIn 1.35s .52s cubic-bezier(.18,.86,.18,1) both}
+    .map-title-top{animation:mapTitleLeft .85s 1.05s cubic-bezier(.22,.8,.22,1) both}.map-title-bottom{animation:mapTitleRight .85s 1.22s cubic-bezier(.22,.8,.22,1) both}
+    .map-glow,.ambient-mist{animation:heroAtmosphereIn 1.5s .35s ease-out both}
+    @keyframes brandClusterIn{from{opacity:0;clip-path:inset(0 100% 0 0);transform:translateX(-18px)}to{opacity:1;clip-path:inset(0);transform:none}}
+    @keyframes logoInvite{0%,72%,100%{transform:translateY(0) rotate(0);filter:drop-shadow(0 0 12px rgba(0,191,255,.3))}78%{transform:translateY(-3px) rotate(-4deg);filter:drop-shadow(0 0 18px rgba(0,230,167,.48))}86%{transform:translateY(1px) rotate(3deg)}93%{transform:translateY(-1px) rotate(-1deg)}}
+    @keyframes heroContentIn{from{opacity:0;transform:translateY(24px);filter:blur(4px)}to{opacity:1;transform:none;filter:none}}
+    @keyframes heroMapIn{from{opacity:0;filter:blur(12px) brightness(.45) saturate(.65);clip-path:inset(48% 42% 48% 42% round 44%)}to{opacity:1;filter:none;clip-path:inset(0 round 0)}}
+    @keyframes mapTitleLeft{from{opacity:0;transform:translateX(-34px);letter-spacing:.02em}to{opacity:1;transform:none}}
+    @keyframes mapTitleRight{from{opacity:0;transform:translateX(34px);letter-spacing:.02em}to{opacity:1;transform:none}}
+    @keyframes heroAtmosphereIn{from{opacity:0;transform:scale(.86)}to{opacity:1;transform:none}}
+    .motion-reveal{opacity:1;transform:none;transition:opacity .35s ease,transform .35s ease}
+    .live-chip i{animation:none}
+    .pulse{opacity:.82;background:var(--status);box-shadow:0 0 4px rgba(255,255,255,.72),0 0 10px var(--status)}
+    .pulse::before{display:block;inset:-3px;opacity:.28}
+    .pulse:hover,.pulse:focus-visible,.pulse.selected{opacity:1;background:var(--status);box-shadow:0 0 6px #fff,0 0 15px var(--status);transform:scale(1.22)}
+    @media(min-width:981px){
+      .hero{height:100svh;min-height:680px;max-height:900px}
+      .nav{height:86px}
+      .hero-grid{min-height:calc(100svh - 86px);max-height:814px;grid-template-columns:minmax(0,590px) 1fr;align-items:center;padding-bottom:10px}
+      .hero-copy{max-width:590px}
+      .hero-copy .eyebrow{font-size:10px}
+      .hero-copy h1{max-width:590px;margin:12px 0 16px;font-size:clamp(48px,4.55vw,64px);line-height:.96}
+      .hero-copy>p{margin-bottom:17px;font-size:15px;line-height:1.55}
+      .intent-panel{margin-bottom:12px}.intent-question{margin-bottom:7px;font-size:12px}.intent-options{padding:4px}.intent-option{padding:8px 14px;font-size:11px}.intent-solution{margin-top:6px!important;font-size:11px!important}
+      .buyer-label{display:none}
+      .hero.intent-buyer .hero-actions{display:none}
+      .hero.intent-seller .hero-actions{margin:0 0 13px}
+      .search{max-width:590px;border-radius:15px;padding:6px}.hero-note{margin-top:9px}
+      .stats{margin-top:18px}
+      .map-wrap{left:52%;top:86px}
+      .map-stage{height:94%;max-height:94%;top:50%}
+      .map-legend{top:-62px;right:5%;bottom:auto;gap:12px;padding:10px 13px;border-radius:16px;background:linear-gradient(145deg,rgba(7,28,40,.8),rgba(3,14,24,.68));border-color:rgba(125,235,255,.18);box-shadow:0 12px 34px rgba(0,0,0,.2);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+      .map-ethos{display:block}
+    }
+    @media(min-width:981px) and (max-height:820px){
+      .hero-copy h1{font-size:clamp(46px,4.2vw,58px)}
+      .hero-note,.stats{display:none}
+    }
+    @media(max-width:620px){
+      .time-caption{display:none}.time-scene{inset:-1%;background-size:auto 100%;background-repeat:no-repeat}.time-morning{background-position:42% center;background-color:#bddce7}.time-jungle{background-position:47% center;background-color:#08291f}.time-sunset{background-position:40% center;background-color:#071329}.time-night{background-size:cover}
+      .map-stage{width:auto;height:100%;max-height:100%;top:42%}
+      .hero .nav,.hero .hero-grid,.map-wrap{background:transparent}
+      .hero::after{inset:-5%;background-position:55% 45%;opacity:.11;filter:blur(14px) saturate(1.04);-webkit-mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.42) 60%,transparent 100%);mask-image:linear-gradient(180deg,#000 0%,rgba(0,0,0,.42) 60%,transparent 100%)}
+      .hero .map-wrap{margin:-64px 0 -4px}
+      .map-wrap::before{display:none}
+      .map-wrap::after{display:none!important;content:none}
+      .pulse{display:block;opacity:.78}
+      .hero .hero-grid{position:relative;z-index:7;margin-top:-58px;padding-bottom:38px}
+      .hero-copy{padding:16px;border:1px solid rgba(125,235,255,.2);border-radius:24px;background:linear-gradient(145deg,rgba(255,255,255,.105),rgba(255,255,255,.035));box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 18px 45px rgba(0,0,0,.28),0 0 30px rgba(0,191,255,.045);-webkit-backdrop-filter:blur(20px) saturate(1.2);backdrop-filter:blur(20px) saturate(1.2)}
+      .map-title-top{z-index:5;max-width:92%;font-weight:800;letter-spacing:-.06em}
+      .map-title-bottom{z-index:5;left:auto;right:18px;bottom:82px;width:auto;font-size:clamp(43px,13vw,57px);font-weight:800;line-height:.91;letter-spacing:-.06em;text-align:right;text-transform:none;white-space:normal;transform:none;text-shadow:0 8px 28px rgba(0,4,13,.72),0 0 24px rgba(125,235,255,.12)}.map-title-bottom br{display:block}.map-title-bottom span{color:#14e7b2}
+      .intent-panel{order:0;margin:0 0 13px;max-width:none;text-align:center}.intent-question{font-size:16px;margin-bottom:11px}.intent-options{width:100%;display:grid;grid-template-columns:1fr 1fr;padding:5px;background:rgba(1,8,16,.34);border-color:rgba(125,235,255,.19)}.intent-option{min-height:45px;font-size:13px}.intent-solution{margin:10px auto 0!important;max-width:330px;color:#b2c5cc!important;font-size:12px!important}
+      .search{background:linear-gradient(135deg,rgba(255,255,255,.12),rgba(255,255,255,.045));border-color:rgba(125,235,255,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 12px 28px rgba(0,0,0,.16)}
+      .hero.intent-buyer .hero-actions{display:grid}.hero.intent-seller .hero-actions{display:grid}.hero.intent-seller .seller-cta{order:1}.hero.intent-seller .hero-grid{padding-bottom:40px}
+    }
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.time-scene{display:none!important}.time-night{display:block!important;opacity:1!important}.hero-map-image{display:none!important}.hero-map-image[data-map-scene="3"]{display:block!important;opacity:1!important}.brand-cluster,.brand-cluster .mark,.nav-hint,.sky-status,.hero-copy>*,.map-title,.map-stage,.hero::after,.hero-map-image,.map-glow,.map-depth,.map-sheen,.orbit,.pulse,.pulse::before,.pulse::after,.live-chip i,.bank-track,.coast-pixels::before,.coast-pixels i,.ambient-mist i{animation:none!important}.map-stage{transform:translate(-50%,-50%)!important}.motion-reveal{opacity:1!important;transform:none!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <header class="hero intent-buyer scene-light" id="inicio">
+    <div class="hero-timelapse" aria-hidden="true">
+      <div class="time-scene time-morning active" data-scene="Cusco · Mañana luminosa"></div>
+      <div class="time-scene time-jungle" data-scene="Amazonía · Tarde gloriosa"></div>
+      <div class="time-scene time-sunset" data-scene="Costa · Sunset"></div>
+      <div class="time-scene time-night" data-scene="Perú · Noche resplandeciente"></div>
+    </div>
+    <span class="time-caption" aria-hidden="true"><i></i><span id="timeCaption">Cusco · Mañana luminosa</span></span>
+    <canvas id="starfield" aria-hidden="true" width="2560" height="1440" style="width: 1280px; height: 720px;"></canvas>
+    <nav class="nav container">
+      <div class="brand-cluster">
+        <button class="brand" id="logoMenuBtn" type="button" aria-label="Abrir menú de Vexta" aria-expanded="false">
+          <img class="mark" src="assets/images/vexta-isologo-ultrarealista-separado.webp" alt="">
+          <span class="brand-wordmark">VEXTA<span class="nav-hint">Familias y hogares, mejor conectados.</span></span>
+        </button>
+      </div>
+      <button class="sky-status" id="skyToggle" type="button" aria-label="Avanzar al siguiente momento del día"><i id="skyIcon">☾</i><span id="skyLabel" aria-live="polite">Noche</span></button>
+    </nav>
+    <div class="hero-grid container">
+      <div class="hero-copy">
+        <span class="eyebrow">La red inmobiliaria inteligente del Perú</span>
+        <h1 class="desktop-hero-title">Tu propiedad merece <span>más que un anuncio.</span></h1>
+        <p class="desktop-hero-copy">La posicionamos, conectamos con compradores calificados y acompañamos cada paso hasta cerrar la operación.</p>
+        <h1 class="mobile-hero-title">Tu próximo espacio está en el <span>Perú.</span></h1>
+        <p class="mobile-hero-copy">Propiedades verificadas para comprar, alquilar o publicar.</p>
+        <div class="intent-panel" aria-label="Elige qué deseas hacer">
+          <span class="intent-question">¿Quieres comprar o vender?</span>
+          <div class="intent-options" role="group" aria-label="Comprar o vender una propiedad">
+            <button class="intent-option active" type="button" data-intent="buyer" aria-pressed="true">Quiero comprar</button>
+            <button class="intent-option" type="button" data-intent="seller" aria-pressed="false">Quiero vender</button>
+          </div>
+          <p class="intent-solution" id="intentSolution">Encuentra propiedades verificadas que encajen con tu ubicación y presupuesto.</p>
+        </div>
+        <div class="hero-actions">
+          <a class="seller-cta" href="#publicar">Publicar mi propiedad →</a>
+          <a class="ghost-cta" href="#propiedades">Explorar propiedades</a>
+        </div>
+        <div class="buyer-label">¿Buscas una propiedad?</div>
+        <form class="search" id="searchForm">
+          <input id="searchInput" aria-label="Buscar ubicación" placeholder="Distrito, ciudad o propiedad">
+          <select id="typeSelect" aria-label="Tipo de propiedad"><option value="">Todo tipo</option><option>Departamento</option><option>Casa</option><option>Oficina</option></select>
+          <button aria-label="Buscar">⌕</button>
+        </form>
+        <div class="hero-note">Evaluación inicial sin costo · Atención personalizada</div>
+        <div class="stats" aria-label="Cobertura y seguridad Vexta">
+          <div class="stat">
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 6.5 16 3l10 3.5v8.3c0 6-4.1 10.9-10 14.2-5.9-3.3-10-8.2-10-14.2Z"></path><path d="m11.5 16 3 3 6-7"></path><path d="M4 10.5v7M28 10.5v7"></path></svg></span>
+            <span class="stat-copy"><b>+18K</b><span>Propiedades<br>verificadas</span></span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M25 13.3C25 20.4 16 28 16 28S7 20.4 7 13.3a9 9 0 1 1 18 0Z"></path><circle cx="16" cy="13" r="3.2"></circle></svg></span>
+            <span class="stat-copy"><b>25</b><span>Ciudades<br>con cobertura</span></span>
+          </div>
+          <div class="stat">
+            <span class="stat-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M5 15.5 16 5l11 10.5"></path><path d="M8 14v13h16V14M13 27v-8h6v8"></path><path d="m12.5 12.5 2.2 2.2 4.8-5"></path></svg></span>
+            <span class="stat-copy"><b>100%</b><span>Transacciones<br>seguras</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="map-wrap" aria-label="Mapa inmobiliario de VEXTA en el Perú">
+      <h2 class="map-title map-title-top">Tu próximo<br>espacio</h2>
+      <h2 class="map-title map-title-bottom">está en el<br><span>Perú.</span></h2>
+      <div class="map-glow"></div>
+      <div class="orbit one"></div><div class="orbit two"></div>
+      <div class="ambient-mist" aria-hidden="true"><i></i><i></i></div>
+      <div class="map-stage">
+        <img class="hero-map-image active" data-map-scene="0" src="assets/images/vexta-mapa-cusco-manana.webp" alt="Mapa cristalino del Perú iluminado por la mañana de Cusco" fetchpriority="high">
+        <img class="hero-map-image" data-map-scene="1" src="assets/images/vexta-mapa-selva-tarde.webp" alt="Mapa esmeralda del Perú integrado con la tarde amazónica">
+        <img class="hero-map-image" data-map-scene="2" src="assets/images/vexta-mapa-costa-sunset.webp" alt="Mapa del Perú iluminado por el atardecer de la costa">
+        <img class="hero-map-image" data-map-scene="3" src="assets/images/vexta-mapa-costa-integrado-v6.webp" alt="Mapa tecnológico del Perú durante la noche resplandeciente">
+        <div class="coast-pixels" aria-hidden="true">
+          <i style="--x:18%;--y:27%;--s:2px;--delay:.2s"></i><i style="--x:15%;--y:31%;--s:1px;--delay:1.4s;--d:5.2s"></i>
+          <i style="--x:19%;--y:35%;--s:2px;--delay:2.1s"></i><i style="--x:20%;--y:39%;--s:1px;--delay:.8s;--d:4.2s"></i>
+          <i style="--x:22%;--y:43%;--s:3px;--delay:2.8s;--d:5.7s"></i><i style="--x:24%;--y:47%;--s:1px;--delay:1.1s"></i>
+          <i style="--x:26%;--y:51%;--s:2px;--delay:3.4s;--d:5.4s"></i><i style="--x:28%;--y:55%;--s:1px;--delay:.4s;--d:4.4s"></i>
+          <i style="--x:30%;--y:59%;--s:2px;--delay:1.8s"></i><i style="--x:33%;--y:63%;--s:1px;--delay:3s;--d:5.8s"></i>
+          <i style="--x:35%;--y:67%;--s:2px;--delay:.9s;--d:4.6s"></i><i style="--x:38%;--y:71%;--s:1px;--delay:2.5s"></i>
+          <i style="--x:41%;--y:75%;--s:3px;--delay:1.5s;--d:5.5s"></i><i style="--x:44%;--y:79%;--s:1px;--delay:3.7s"></i>
+          <i style="--x:47%;--y:82%;--s:2px;--delay:.6s;--d:4.9s"></i><i style="--x:50%;--y:85%;--s:1px;--delay:2.2s"></i>
+        </div>
+        <div class="map-depth" aria-hidden="true"></div><div class="map-sheen" aria-hidden="true"></div>
+        <button class="pulse available" style="--x:32.46%;--y:23.76%;--delay:.1s" data-department="Tumbes" data-status="Disponible" aria-label="Tumbes, disponible"><span>Tumbes · Disponible</span></button>
+        <button class="pulse sale" style="--x:35%;--y:27%;--delay:.4s" data-department="Piura" data-status="Vendida" aria-label="Piura, vendida"><span>Piura · Vendida</span></button>
+        <button class="pulse reserved" style="--x:37%;--y:34%;--delay:.8s" data-department="Lambayeque" data-status="Separada" aria-label="Lambayeque, separada"><span>Lambayeque · Separada</span></button>
+        <button class="pulse available" style="--x:42%;--y:29%;--delay:1.1s" data-department="Cajamarca" data-status="Disponible" aria-label="Cajamarca, disponible"><span>Cajamarca · Disponible</span></button>
+        <button class="pulse available" style="--x:48%;--y:26%;--delay:.3s" data-department="Amazonas" data-status="Disponible" aria-label="Amazonas, disponible"><span>Amazonas · Disponible</span></button>
+        <button class="pulse sale" style="--x:57.46%;--y:19.34%;--delay:1.4s" data-department="Loreto" data-status="Vendida" aria-label="Loreto, vendida"><span>Loreto · Vendida</span></button>
+        <button class="pulse reserved" style="--x:48%;--y:36%;--delay:.6s" data-department="San Martín" data-status="Separada" aria-label="San Martín, separada"><span>San Martín · Separada</span></button>
+        <button class="pulse available" style="--x:39%;--y:41%;--delay:1.7s" data-department="La Libertad" data-status="Disponible" aria-label="La Libertad, disponible"><span>La Libertad · Disponible</span></button>
+        <button class="pulse sale" style="--x:41%;--y:49%;--delay:.2s" data-department="Áncash" data-status="Vendida" aria-label="Áncash, vendida"><span>Áncash · Vendida</span></button>
+        <button class="pulse reserved" style="--x:49%;--y:45%;--delay:1s" data-department="Huánuco" data-status="Separada" aria-label="Huánuco, separada"><span>Huánuco · Separada</span></button>
+        <button class="pulse available" style="--x:56.70%;--y:43.37%;--delay:1.5s" data-department="Ucayali" data-status="Disponible" aria-label="Ucayali, disponible"><span>Ucayali · Disponible</span></button>
+        <button class="pulse sale" style="--x:50%;--y:50%;--delay:.7s" data-department="Pasco" data-status="Vendida" aria-label="Pasco, vendida"><span>Pasco · Vendida</span></button>
+        <button class="pulse available" style="--x:43.58%;--y:55.62%;--delay:1.2s" data-department="Lima" data-status="Disponible" aria-label="Lima, disponible"><span>Lima · Disponible</span></button>
+        <button class="pulse reserved" style="--x:42.82%;--y:53.59%;--delay:1.8s" data-department="Callao" data-status="Separada" aria-label="Callao, separada"><span>Callao · Separada</span></button>
+        <button class="pulse available" style="--x:51%;--y:56%;--delay:.5s" data-department="Junín" data-status="Disponible" aria-label="Junín, disponible"><span>Junín · Disponible</span></button>
+        <button class="pulse sale" style="--x:49%;--y:62%;--delay:1.3s" data-department="Huancavelica" data-status="Vendida" aria-label="Huancavelica, vendida"><span>Huancavelica · Vendida</span></button>
+        <button class="pulse reserved" style="--x:47.58%;--y:69.15%;--delay:.9s" data-department="Ica" data-status="Separada" aria-label="Ica, separada"><span>Ica · Separada</span></button>
+        <button class="pulse available" style="--x:52%;--y:66%;--delay:1.6s" data-department="Ayacucho" data-status="Disponible" aria-label="Ayacucho, disponible"><span>Ayacucho · Disponible</span></button>
+        <button class="pulse sale" style="--x:56%;--y:68%;--delay:.3s" data-department="Apurímac" data-status="Vendida" aria-label="Apurímac, vendida"><span>Apurímac · Vendida</span></button>
+        <button class="pulse available" style="--x:61%;--y:66%;--delay:1.1s" data-department="Cusco" data-status="Disponible" aria-label="Cusco, disponible"><span>Cusco · Disponible</span></button>
+        <button class="pulse reserved" style="--x:66%;--y:62%;--delay:.6s" data-department="Madre de Dios" data-status="Separada" aria-label="Madre de Dios, separada"><span>Madre de Dios · Separada</span></button>
+        <button class="pulse available" style="--x:58.4%;--y:74.8%;--delay:1.4s" data-department="Arequipa" data-status="Disponible" aria-label="Arequipa, disponible"><span>Arequipa · Disponible</span></button>
+        <button class="pulse available" style="--x:65%;--y:78%;--delay:.4s" data-department="Puno" data-status="Disponible" aria-label="Puno, disponible"><span>Puno · Disponible</span></button>
+      </div>
+      <div class="map-ethos"><b>Identidad VEXTA</b>Peruanos trabajando para más peruanos.</div>
+      <div class="map-legend" aria-label="Estados del mapa"><span class="green"><i></i>Disponible</span><span class="yellow"><i></i>Separada</span><span class="red"><i></i>Vendida</span></div>
+    </div>
+  </header>
+
+  <div class="drawer-shell" id="sideDrawer" aria-hidden="true">
+    <div class="drawer-backdrop" data-close-drawer=""></div>
+    <aside class="drawer" aria-label="Navegación principal">
+      <div class="drawer-head"><div class="brand"><img class="mark" src="assets/images/vexta-isologo-ultrarealista-separado.webp" alt="">VEXTA</div><button class="drawer-close" type="button" data-close-drawer="" aria-label="Cerrar menú">×</button></div>
+      <span class="drawer-kicker">Explora Vexta</span>
+      <nav class="drawer-nav">
+        <a href="#inicio">Inicio</a>
+        <a href="#propiedades">Propiedades</a>
+        <a href="#ciudades">Ciudades</a>
+        <a href="#beneficios">Vexta Garantía</a>
+        <a href="#beneficios">Vexta Score</a>
+        <a href="#publicar">Publicar propiedad</a>
+        <a href="#nosotros">Nosotros</a>
+      </nav>
+      <div class="drawer-card"><b>¿Tienes una propiedad?</b><p>Recibe una evaluación comercial inicial y descubre cómo VEXTA puede posicionarla frente a compradores calificados.</p><a href="#publicar">Quiero publicarla →</a></div>
+    </aside>
+  </div>
+
+  <main>
+    <section class="bank-strip motion-reveal" aria-label="Opciones de financiamiento" style="--reveal-delay: 0ms;">
+      <div class="container bank-line">
+        <div class="bank-copy"><b>Exploramos opciones de financiamiento para ti</b><span>Te orientamos para que puedas evaluar alternativas con distintas entidades financieras. La aprobación y las condiciones dependen exclusivamente de cada institución.</span></div>
+        <div class="bank-marquee">
+          <div class="bank-track">
+            <div class="bank-group">
+              <div class="bank"><img src="assets/bancos/bcp.svg" alt="BCP" loading="lazy"><span class="bank-fallback">BCP</span></div>
+              <div class="bank"><img src="assets/bancos/interbank.svg" alt="Interbank" loading="lazy"><span class="bank-fallback">Interbank</span></div>
+              <div class="bank"><img src="assets/bancos/scotiabank.svg" alt="Scotiabank" loading="lazy"><span class="bank-fallback">Scotiabank</span></div>
+              <div class="bank"><img src="assets/bancos/bbva.svg" alt="BBVA" loading="lazy"><span class="bank-fallback">BBVA</span></div>
+              <div class="bank"><img src="assets/bancos/credicorp.png" alt="Credicorp" loading="lazy"><span class="bank-fallback">Credicorp</span></div>
+              <div class="bank"><img src="assets/bancos/banbif.png" alt="BanBif" loading="lazy"><span class="bank-fallback">BanBif</span></div>
+              <div class="bank"><img src="assets/bancos/pichincha.svg" alt="Banco Pichincha" loading="lazy"><span class="bank-fallback">Pichincha</span></div>
+              <div class="bank"><img class="bank-logo-compact" src="assets/bancos/gnb.png" alt="Banco GNB" loading="lazy"><span class="bank-fallback">Banco GNB</span></div>
+              <div class="bank"><img src="assets/bancos/mibanco.png" alt="Mibanco" loading="lazy"><span class="bank-fallback">Mibanco</span></div>
+              <div class="bank"><img src="assets/bancos/caja-arequipa.svg" alt="Caja Arequipa" loading="lazy"><span class="bank-fallback">Caja Arequipa</span></div>
+              <div class="bank"><img src="assets/bancos/caja-huancayo.png" alt="Caja Huancayo" loading="lazy"><span class="bank-fallback">Caja Huancayo</span></div>
+            </div>
+            <div class="bank-group" aria-hidden="true">
+              <div class="bank"><img src="assets/bancos/bcp.svg" alt="" loading="lazy"><span class="bank-fallback">BCP</span></div>
+              <div class="bank"><img src="assets/bancos/interbank.svg" alt="" loading="lazy"><span class="bank-fallback">Interbank</span></div>
+              <div class="bank"><img src="assets/bancos/scotiabank.svg" alt="" loading="lazy"><span class="bank-fallback">Scotiabank</span></div>
+              <div class="bank"><img src="assets/bancos/bbva.svg" alt="" loading="lazy"><span class="bank-fallback">BBVA</span></div>
+              <div class="bank"><img src="assets/bancos/credicorp.png" alt="" loading="lazy"><span class="bank-fallback">Credicorp</span></div>
+              <div class="bank"><img src="assets/bancos/banbif.png" alt="" loading="lazy"><span class="bank-fallback">BanBif</span></div>
+              <div class="bank"><img src="assets/bancos/pichincha.svg" alt="" loading="lazy"><span class="bank-fallback">Pichincha</span></div>
+              <div class="bank"><img class="bank-logo-compact" src="assets/bancos/gnb.png" alt="" loading="lazy"><span class="bank-fallback">Banco GNB</span></div>
+              <div class="bank"><img src="assets/bancos/mibanco.png" alt="" loading="lazy"><span class="bank-fallback">Mibanco</span></div>
+              <div class="bank"><img src="assets/bancos/caja-arequipa.svg" alt="" loading="lazy"><span class="bank-fallback">Caja Arequipa</span></div>
+              <div class="bank"><img src="assets/bancos/caja-huancayo.png" alt="" loading="lazy"><span class="bank-fallback">Caja Huancayo</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="propiedades">
+      <div class="container">
+        <div class="inventory-head motion-reveal" style="--reveal-delay: 70ms;"><span class="eyebrow" style="color:#62808e">Inventario Vexta</span><h2>Encuentra tu próxima <em>propiedad ideal</em></h2><p>Explora espacios verificados y seleccionados por ubicación, diseño y potencial.</p><form class="inventory-search" id="inventorySearch"><input id="inventoryInput" aria-label="Buscar en el inventario" placeholder="Busca por ciudad, distrito o propiedad"><button aria-label="Buscar">⌕</button></form></div>
+        <div class="filters"><button class="filter active" data-city="Todas">Todas</button><button class="filter" data-city="Lima">Lima</button><button class="filter" data-city="Arequipa">Arequipa</button><button class="filter" data-city="Cusco">Cusco</button></div>
+        <div class="inventory-frame"><div class="properties" id="propertyGrid">
+          <article class="property motion-reveal" data-city="Lima" data-type="Departamento" style="--reveal-delay: 140ms;"><div class="property-photo" style="background-image:url('assets/photos/property-miraflores.jpg')"><span class="tag">En venta</span><button class="heart" aria-label="Guardar propiedad">♡</button></div><div class="property-body"><span class="location">Miraflores, Lima</span><h3>Departamento Aurora</h3><div class="price-row"><div class="price">S/ 795,000<small>Financiamiento disponible</small></div><div class="features"><span>3 hab.</span><span>126 m²</span></div></div></div></article>
+          <article class="property motion-reveal" data-city="Arequipa" data-type="Casa" style="--reveal-delay: 210ms;"><div class="property-photo" style="background-image:url('assets/photos/property-cayma.jpg')"><span class="tag">Exclusiva</span><button class="heart" aria-label="Guardar propiedad">♡</button></div><div class="property-body"><span class="location">Cayma, Arequipa</span><h3>Casa Valle Blanco</h3><div class="price-row"><div class="price">US$ 348,000<small>Lista para habitar</small></div><div class="features"><span>4 hab.</span><span>284 m²</span></div></div></div></article>
+          <article class="property motion-reveal" data-city="Cusco" data-type="Departamento" style="--reveal-delay: 280ms;"><div class="property-photo" style="background-image:url('assets/photos/property-san-blas.jpg')"><span class="tag">En alquiler</span><button class="heart" aria-label="Guardar propiedad">♡</button></div><div class="property-body"><span class="location">San Blas, Cusco</span><h3>Loft Mirador Andino</h3><div class="price-row"><div class="price">S/ 3,200<small>Mensuales</small></div><div class="features"><span>2 hab.</span><span>92 m²</span></div></div></div></article>
+          <article class="property motion-reveal" data-city="Lima" data-type="Casa" style="--reveal-delay: 0ms;"><div class="property-photo" style="background-image:url('assets/photos/property-la-molina.jpg')"><span class="tag">Nueva</span><button class="heart" aria-label="Guardar propiedad">♡</button></div><div class="property-body"><span class="location">La Molina, Lima</span><h3>Casa Bosque Claro</h3><div class="price-row"><div class="price">US$ 425,000<small>Visita disponible</small></div><div class="features"><span>4 hab.</span><span>310 m²</span></div></div></div></article>
+          <article class="property motion-reveal" data-city="Lima" data-type="Departamento" style="--reveal-delay: 70ms;"><div class="property-photo" style="background-image:url('assets/photos/property-barranco.jpg')"><span class="tag">Vista al mar</span><button class="heart" aria-label="Guardar propiedad">♡</button></div><div class="property-body"><span class="location">Barranco, Lima</span><h3>Residencia Pacífico</h3><div class="price-row"><div class="price">S/ 980,000<small>Entrega inmediata</small></div><div class="features"><span>3 hab.</span><span>148 m²</span></div></div></div></article>
+        </div><div class="carousel-controls"><button class="carousel-btn" id="propertyPrev" aria-label="Propiedades anteriores">←</button><button class="carousel-btn" id="propertyNext" aria-label="Más propiedades">→</button></div></div>
+      </div>
+    </section>
+
+    <section class="cities" id="ciudades">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow" style="color:#62808e">Explora por destino</span><h2>Vive el Perú a tu manera</h2></div><a href="#propiedades" class="link">Ver todas las ciudades →</a></div>
+        <div class="city-grid">
+          <a class="city-tile motion-reveal" href="#propiedades" data-go="Lima" style="background-image: url(&quot;assets/photos/city-lima.jpg&quot;); --reveal-delay: 140ms;"><div class="city-label"><b>Lima</b><span>Tradición, mar y vida urbana</span></div></a>
+          <a class="city-tile motion-reveal" href="#propiedades" data-go="Arequipa" style="background-image: url(&quot;assets/photos/city-arequipa.jpg&quot;); --reveal-delay: 210ms;"><div class="city-label"><b>Arequipa</b><span>Arquitectura y calidad de vida</span></div></a>
+          <a class="city-tile motion-reveal" href="#propiedades" data-go="Cusco" style="background-image: url(&quot;assets/photos/city-cusco.jpg&quot;); --reveal-delay: 280ms;"><div class="city-label"><b>Cusco</b><span>Historia en cada calle</span></div></a>
+          <a class="city-tile motion-reveal" href="#propiedades" style="background-image: url(&quot;assets/photos/city-trujillo.jpg&quot;); --reveal-delay: 0ms;"><div class="city-label"><b>Trujillo</b><span>Sol, cultura y crecimiento</span></div></a>
+          <a class="city-tile motion-reveal" href="#propiedades" style="background-image: url(&quot;assets/photos/city-piura.jpg&quot;); --reveal-delay: 70ms;"><div class="city-label"><b>Piura</b><span>Tu vida cerca del norte</span></div></a>
+        </div>
+      </div>
+    </section>
+
+    <section id="beneficios">
+      <div class="container benefits">
+        <div class="benefit-visual motion-reveal" style="--reveal-delay: 140ms;"><span class="eyebrow">Vexta Score</span><h2 style="font-size:38px;letter-spacing:-.04em;margin:18px 0">Decisiones más claras.</h2><p style="color:#b6ccd4;line-height:1.7">Conoce tu capacidad antes de elegir una propiedad.</p><div class="score-card"><div class="score-top"><div><b>Perfil de alquiler</b><div style="font-size:12px;color:#7a8992;margin-top:4px">Evaluación preliminar</div></div><div class="score-value">824<small>/1000</small></div></div><div class="score-bar"><i></i></div><div style="display:flex;justify-content:space-between;font-size:11px"><span style="color:#0b9b78;font-weight:800">Perfil sólido</span><span>Resultado estimado</span></div></div></div>
+        <div><span class="eyebrow" style="color:#62808e">Más que propiedades</span><h2 style="font-size:clamp(32px,4vw,48px);letter-spacing:-.045em;line-height:1.08;margin:14px 0">Menos barreras.<br>Más confianza.</h2><p style="color:var(--muted);line-height:1.75">VEXTA simplifica cada paso para que propietarios e inquilinos avancen con información clara y respaldo.</p>
+          <div class="benefit-list">
+            <div class="benefit motion-reveal" style="--reveal-delay: 210ms;"><div class="benefit-icon">✓</div><div><h3>Propiedades verificadas</h3><p>Información transparente y expedientes ordenados para decidir mejor.</p></div></div>
+            <div class="benefit motion-reveal" style="--reveal-delay: 280ms;"><div class="benefit-icon">↗</div><div><h3>Evaluación inteligente</h3><p>Una lectura simple de tu capacidad y alternativas compatibles.</p></div></div>
+            <div class="benefit motion-reveal" style="--reveal-delay: 0ms;"><div class="benefit-icon">⌂</div><div><h3>Vexta Garantía</h3><p>Opciones de alquiler con menos depósito, sujetas a evaluación y cobertura.</p></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cta" id="publicar"><div class="container"><div class="cta-box motion-reveal" style="--reveal-delay: 70ms;"><div><h2>Tu propiedad puede ser la próxima historia de éxito.</h2><p>Cuéntanos sobre ella y recibe una evaluación comercial inicial para presentarla con estrategia.</p></div><button class="primary-btn" type="button" onclick="showToast('Solicitud iniciada · Conectaremos este botón con tu formulario del CRM')">Solicitar evaluación</button></div></div></section>
+  </main>
+  <footer><div class="container"><div class="footer-grid"><a class="brand" href="#inicio"><img class="mark" src="assets/images/vexta-isologo-ultrarealista-separado.webp" alt="">VEXTA</a><div class="foot-links"><a href="#propiedades">Propiedades</a><a href="#ciudades">Ciudades</a><a href="#beneficios">Garantía</a><a href="#">Privacidad</a></div></div><div class="copyright">© 2026 VEXTA. Todos los derechos reservados. Lima, Perú.</div></div></footer>
+  <aside class="mobile-leadbar" aria-label="Acciones rápidas">
+    <a class="mobile-home" href="#inicio" aria-label="Volver al inicio">⌂</a>
+    <span><b>¿Tienes una propiedad?</b>Recibe una evaluación inicial.</span>
+    <a class="mobile-cta" href="#publicar">Publicar</a>
+  </aside>
+  <div class="toast" id="toast">Mostrando resultados</div>
+  <script>
+    // El contenido permanece visible desde el primer render. Así el usuario
+    // nunca encuentra bloques vacíos mientras baja rápidamente por la página.
+    const revealTargets=document.querySelectorAll('.motion-reveal');
+    revealTargets.forEach(element=>element.classList.add('is-visible'));
+    const filters = document.querySelectorAll('.filter');
+    const cards = document.querySelectorAll('.property');
+    const toast = document.getElementById('toast');
+    function showToast(text){ toast.textContent=text; toast.classList.add('show'); setTimeout(()=>toast.classList.remove('show'),2200); }
+    function filterProperties(city='Todas', term='', type=''){
+      let visible=0;
+      cards.forEach(card=>{
+        const matchesCity = city==='Todas'||card.dataset.city===city;
+        const haystack=(card.innerText+' '+card.dataset.city).toLowerCase();
+        const matchesTerm=!term||haystack.includes(term.toLowerCase());
+        const matchesType=!type||card.dataset.type===type;
+        const show=matchesCity&&matchesTerm&&matchesType;
+        card.style.display=show?'block':'none'; if(show) visible++;
+      });
+      showToast(visible ? `${visible} ${visible===1?'propiedad encontrada':'propiedades encontradas'}` : 'No encontramos coincidencias');
+    }
+    filters.forEach(btn=>btn.addEventListener('click',()=>{
+      filters.forEach(b=>b.classList.remove('active'));btn.classList.add('active');
+      document.querySelectorAll('[data-department]').forEach(p=>p.classList.toggle('selected',p.dataset.department===btn.dataset.city));
+      filterProperties(btn.dataset.city);
+    }));
+    document.getElementById('searchForm').addEventListener('submit',e=>{
+      e.preventDefault();filters.forEach(b=>b.classList.remove('active'));filters[0].classList.add('active');
+      filterProperties('Todas',document.getElementById('searchInput').value,document.getElementById('typeSelect').value);
+      document.getElementById('propiedades').scrollIntoView();
+    });
+    const intentButtons=document.querySelectorAll('.intent-option');
+    const intentSolution=document.getElementById('intentSolution');
+    intentButtons.forEach(button=>button.addEventListener('click',()=>{
+      const seller=button.dataset.intent==='seller';
+      hero.classList.toggle('intent-seller',seller);
+      hero.classList.toggle('intent-buyer',!seller);
+      intentButtons.forEach(item=>{
+        const selected=item===button;
+        item.classList.toggle('active',selected);
+        item.setAttribute('aria-pressed',String(selected));
+      });
+      intentSolution.textContent=seller
+        ? 'Publicamos, posicionamos y conectamos tu propiedad con compradores calificados.'
+        : 'Encuentra propiedades verificadas que encajen con tu ubicación y presupuesto.';
+    }));
+    document.getElementById('inventorySearch').addEventListener('submit',e=>{
+      e.preventDefault();filters.forEach(b=>b.classList.remove('active'));filters[0].classList.add('active');
+      filterProperties('Todas',document.getElementById('inventoryInput').value);
+    });
+    document.getElementById('propertyPrev').addEventListener('click',()=>document.getElementById('propertyGrid').scrollBy({left:-310,behavior:'smooth'}));
+    document.getElementById('propertyNext').addEventListener('click',()=>document.getElementById('propertyGrid').scrollBy({left:310,behavior:'smooth'}));
+    document.querySelectorAll('.heart').forEach(btn=>btn.addEventListener('click',()=>{btn.classList.toggle('saved');btn.textContent=btn.classList.contains('saved')?'♥':'♡';showToast(btn.classList.contains('saved')?'Propiedad guardada':'Propiedad eliminada');}));
+    document.querySelectorAll('[data-go]').forEach(tile=>tile.addEventListener('click',()=>{
+      const city=tile.dataset.go;filters.forEach(b=>b.classList.toggle('active',b.dataset.city===city));filterProperties(city);
+    }));
+    document.querySelectorAll('.pulse.sale').forEach(point=>{
+      point.dataset.status='Vendida';
+      point.setAttribute('aria-label',`${point.dataset.department}, vendida`);
+      point.querySelector('span').textContent=`${point.dataset.department} · Vendida`;
+    });
+    document.querySelectorAll('[data-department]').forEach(point=>point.addEventListener('click',()=>{
+      const department=point.dataset.department, status=point.dataset.status;
+      document.querySelectorAll('[data-department]').forEach(p=>p.classList.toggle('selected',p===point));
+      const matchingFilter=[...filters].find(b=>b.dataset.city===department);
+      if(status==='Disponible'&&matchingFilter){
+        filters.forEach(b=>b.classList.toggle('active',b===matchingFilter));filterProperties(department);
+        showToast(`${department} · Disponible · Propiedades activas`);setTimeout(()=>document.getElementById('propiedades').scrollIntoView({behavior:'smooth'}),350);
+      }else if(status==='Vendida'){
+        showToast(`${department} · Vendida · Operación cerrada`);
+      }else if(status==='Separada'){
+        showToast(`${department} · Separada · Reserva activa`);
+      }else{
+        showToast(`${department} · Disponible · Inventario en actualización`);
+      }
+    }));
+    const drawer = document.getElementById('sideDrawer');
+    const logoMenuBtn = document.getElementById('logoMenuBtn');
+    function setDrawer(open){
+      drawer.classList.toggle('open',open);drawer.setAttribute('aria-hidden',String(!open));
+      logoMenuBtn.setAttribute('aria-expanded',String(open));document.body.classList.toggle('drawer-open',open);
+      if(open) drawer.querySelector('.drawer-close').focus(); else logoMenuBtn.focus();
+    }
+    logoMenuBtn.addEventListener('click',()=>setDrawer(true));
+    drawer.querySelectorAll('[data-close-drawer]').forEach(el=>el.addEventListener('click',()=>setDrawer(false)));
+    drawer.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>setDrawer(false)));
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drawer.classList.contains('open'))setDrawer(false)});
+
+    // Motion graphic del hero: partículas suaves, destellos y profundidad con cursor.
+    const canvas = document.getElementById('starfield');
+    const ctx = canvas.getContext('2d');
+    const hero = document.querySelector('.hero');
+    const mapWrap = document.querySelector('.map-wrap');
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const timeScenes=[...document.querySelectorAll('.time-scene')];
+    const mapScenes=[...document.querySelectorAll('[data-map-scene]')];
+    const timeCaption=document.getElementById('timeCaption');
+    let sceneIndex=0,sceneTimer;
+    function showTimeScene(index){
+      sceneIndex=index%timeScenes.length;
+      timeScenes.forEach((scene,i)=>scene.classList.toggle('active',i===sceneIndex));
+      mapScenes.forEach((map,i)=>map.classList.toggle('active',i===sceneIndex));
+      timeCaption.textContent=timeScenes[sceneIndex].dataset.scene;
+      hero.classList.toggle('scene-light',sceneIndex===0);
+    }
+    function startTimelapse(){
+      clearInterval(sceneTimer);
+      if(!reduceMotion) sceneTimer=setInterval(()=>showTimeScene(sceneIndex+1),14000);
+    }
+    if(reduceMotion){
+      showTimeScene(3);
+    }else{
+      startTimelapse();
+      document.addEventListener('visibilitychange',()=>{
+        if(document.hidden){
+          clearInterval(sceneTimer);
+          starsRunning=false;
+        }else{
+          startTimelapse();
+          if(heroInView&&!starsRunning){starsRunning=true;drawStars();}
+        }
+      });
+    }
+    let stars = [], frame = 0, starsRunning = !reduceMotion, heroInView = true;
+    function sizeCanvas(){
+      const ratio=Math.min(devicePixelRatio||1,2), box=hero.getBoundingClientRect();
+      canvas.width=box.width*ratio; canvas.height=box.height*ratio;
+      canvas.style.width=box.width+'px'; canvas.style.height=box.height+'px';
+      ctx.setTransform(ratio,0,0,ratio,0,0);
+      stars=Array.from({length:Math.max(35,Math.floor(box.width/22))},()=>({
+        x:Math.random()*box.width,y:Math.random()*box.height,r:Math.random()*1.25+.25,
+        a:Math.random()*.65+.15,s:Math.random()*.012+.003,p:Math.random()*Math.PI*2
+      }));
+    }
+    function drawStars(){
+      const box=hero.getBoundingClientRect();
+      ctx.clearRect(0,0,box.width,box.height);
+      stars.forEach((s,i)=>{
+        const glow=s.a*(.55+.45*Math.sin(frame*s.s+s.p));
+        ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=i%7===0?`rgba(80,255,218,${glow})`:`rgba(115,220,255,${glow})`;ctx.fill();
+        if(i%13===0){ctx.beginPath();ctx.moveTo(s.x-4,s.y);ctx.lineTo(s.x+4,s.y);ctx.moveTo(s.x,s.y-4);ctx.lineTo(s.x,s.y+4);ctx.strokeStyle=`rgba(170,245,255,${glow*.45})`;ctx.stroke();}
+      });
+      frame++; if(starsRunning&&!document.hidden) requestAnimationFrame(drawStars);
+    }
+    sizeCanvas(); drawStars(); addEventListener('resize',sizeCanvas,{passive:true});
+    if(!reduceMotion&&'IntersectionObserver' in window){
+      new IntersectionObserver(([entry])=>{
+        heroInView=entry.isIntersecting;
+        const shouldRun=entry.isIntersecting&&!document.hidden;
+        if(shouldRun&&!starsRunning){starsRunning=true;drawStars();}
+        if(!shouldRun) starsRunning=false;
+      },{threshold:.01}).observe(hero);
+    }
+    if(!reduceMotion){
+      hero.addEventListener('pointermove',e=>{
+        const r=hero.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
+        mapWrap.style.setProperty('--mx',`${x*14}px`);mapWrap.style.setProperty('--my',`${y*10}px`);
+      },{passive:true});
+      hero.addEventListener('pointerleave',()=>{mapWrap.style.setProperty('--mx','0px');mapWrap.style.setProperty('--my','0px');});
+    }
+  </script>
+
+
+</body></html>
